@@ -1,0 +1,960 @@
+import React, { useState, useEffect, useRef } from 'react';
+
+// Quiz data based on the provided images
+const quizData = [
+  // Level 1: Classical Period Musicians and Style
+  {
+    level: 1,
+    title: "第一關：古典時期音樂家與風格",
+    questions: [
+      {
+        id: "L1Q1",
+        type: "matching",
+        question: "請將左側的音樂家與右側的描述配對。",
+        pairs: [
+          { left: "海頓", right: "被譽為「交響曲之父」" },
+          { left: "莫札特", right: "被譽為「音樂神童」" },
+          { left: "貝多芬", right: "被譽為「樂聖」" },
+        ],
+        correctMatches: {
+          "海頓": "被譽為「交響曲之父」",
+          "莫札特": "被譽為「音樂神童」",
+          "貝多芬": "被譽為「樂聖」",
+        },
+        explanation: "海頓確立了交響曲形式，被稱為「交響曲之父」；莫札特自幼展現音樂天賦，被稱為「音樂神童」；貝多芬將古典樂派推向巔峰，被後世尊稱為「樂聖」。",
+      },
+      {
+        id: "L1Q2", // This question was changed from matching to multiple-choice
+        type: "multiple-choice",
+        question: "古典時期的音樂風格為何？",
+        options: ["情感濃烈，充滿個人色彩", "樂句簡短，風格統一和規律", "旋律華麗，裝飾音多", "節奏自由，不規則"],
+        correctAnswer: "樂句簡短，風格統一和規律",
+        explanation: "古典時期的音樂回歸單純、明朗，樂句簡短，分句清晰，顯現出統一和規律的風格。",
+      },
+      {
+        id: "L1Q3", // Changed to multiple-choice
+        type: "multiple-choice",
+        question: "下列哪位作曲家出生於德國？",
+        options: ["海頓", "莫札特", "貝多芬", "巴哈"],
+        correctAnswer: "貝多芬",
+        explanation: "貝多芬出生於德國波昂。",
+      },
+      {
+        id: "L1Q4",
+        type: "multiple-choice",
+        question: "古典樂派的音樂特徵中，哪一項描述了其樂句結構？",
+        options: ["使用大小調", "曲式結構嚴謹", "樂句對稱、工整", "強弱對比明顯"],
+        correctAnswer: "樂句對稱、工整",
+        explanation: "古典樂派的音樂特徵包括樂句對稱、工整，顯現出統一和規律的風格。",
+      },
+      {
+        id: "L1Q5",
+        type: "multiple-choice",
+        question: "古典樂派的音樂織度以何者為主？",
+        options: ["單音音樂", "複音音樂", "主調音樂", "無特定偏好"],
+        correctAnswer: "主調音樂",
+        explanation: "古典樂派的音樂以主調音樂（Homophony）為主，有清晰的主要旋律和和聲伴奏。",
+      },
+      {
+        id: "L1Q6",
+        type: "multiple-choice",
+        question: "古典時期約在西元哪一年開始？",
+        options: ["1600年", "1750年", "1820年", "1900年"],
+        correctAnswer: "1750年",
+        explanation: "古典時期約從西元1750年開始，承接巴洛克時期。",
+      },
+      {
+        id: "L1Q7",
+        type: "multiple-choice",
+        question: "「樂器之王」指的是哪種樂器？",
+        options: ["小提琴", "鋼琴", "大鍵琴", "管風琴"],
+        correctAnswer: "鋼琴",
+        explanation: "鋼琴由於其豐富的音樂表達力，被稱為「樂器之王」。",
+      },
+      {
+        id: "L1Q8",
+        type: "multiple-choice",
+        question: "奏鳴曲式通常出現在奏鳴曲、協奏曲或交響曲的哪個樂章？",
+        options: ["第一樂章", "第二樂章", "第三樂章", "第四樂章"],
+        correctAnswer: "第一樂章",
+        explanation: "奏鳴曲式是古典時期以後，奏鳴曲、協奏曲或交響曲第一樂章最常見的樂曲段落安排方式。",
+      },
+      {
+        id: "L1Q9",
+        type: "multiple-choice",
+        question: "輪旋曲式的基本公式是主要部分與次要部分不斷相互交替演奏，其結構通常為？",
+        options: ["ABA", "ABACADA", "AABA", "ABCBA"],
+        correctAnswer: "ABACADA",
+        explanation: "輪旋曲式最基本的公式為ABACADA，主要部分為「輪旋樂章」，次要部分為「插句樂章」。",
+      },
+      {
+        id: "L1Q10",
+        type: "multiple-choice",
+        question: "十八世紀奧地利維也納被稱為歐洲音樂發展中心，此時期的音樂又稱為何？",
+        options: ["巴洛克樂派", "維也納古典樂派", "浪漫樂派", "印象樂派"],
+        correctAnswer: "維也納古典樂派",
+        explanation: "十八世紀奧地利維也納為歐洲音樂發展中心，此時期的音樂又稱「維也納古典樂派」。",
+      },
+    ],
+  },
+  // Level 2: Classical Period Works
+  {
+    level: 2,
+    title: "第二關：古典時期音樂作品",
+    questions: [
+      {
+        id: "L2Q1",
+        type: "matching",
+        question: "請將左側的音樂作品與右側的作曲家配對。",
+        pairs: [
+          { left: "《告別交響曲》", right: "海頓" },
+          { left: "《小星星變奏曲》", right: "莫札特" },
+          { left: "《命運交響曲》", right: "貝多芬" },
+        ],
+        correctMatches: {
+          "《告別交響曲》": "海頓",
+          "《小星星變奏曲》": "莫札特",
+          "《命運交響曲》": "貝多芬",
+        },
+        explanation: "《告別交響曲》是海頓的作品；《小星星變奏曲》是莫札特的作品；《命運交響曲》是貝多芬的作品。",
+      },
+      {
+        id: "L2Q2",
+        type: "matching",
+        question: "請將左側的音樂作品與右側的別名或特色配對。",
+        pairs: [
+          { left: "《驚愕交響曲》", right: "第二樂章有突然強音" },
+          { left: "《月光奏鳴曲》", right: "猶如置身月光閃耀湖面" },
+          { left: "《快樂頌》", right: "貝多芬第九號交響曲中的合唱部分" },
+        ],
+        correctMatches: {
+          "《驚愕交響曲》": "第二樂章有突然強音",
+          "《月光奏鳴曲》": "猶如置身月光閃耀湖面",
+          "《快樂頌》": "貝多芬第九號交響曲的第四樂章合唱部分",
+        },
+        explanation: "海頓的《驚愕交響曲》第二樂章有突然強音；貝多芬的《月光奏鳴曲》因其意境被形容為「猶如置身月光閃耀湖面」；《快樂頌》是貝多芬第九號交響曲的第四樂章合唱部分。",
+      },
+      {
+        id: "L2Q3",
+        type: "matching",
+        question: "請將左側的音樂作品與右側的類型配對。",
+        pairs: [
+          { left: "《第十四號鋼琴奏鳴曲》", right: "鋼琴曲" },
+          { left: "《第四十號交響曲》", right: "交響曲" },
+          { left: "《第十三號弦樂小夜曲》", right: "室內樂" },
+        ],
+        correctMatches: {
+          "《第十四號鋼琴奏鳴曲》": "鋼琴曲",
+          "《第四十號交響曲》": "交響曲",
+          "《第十三號弦樂小夜曲》": "室內樂",
+        },
+        explanation: "《第十四號鋼琴奏鳴曲》是鋼琴曲；《第四十號交響曲》是交響曲；《第十三號弦樂小夜曲》是為晚間宴會伴奏的室內樂。",
+      },
+      {
+        id: "L2Q4",
+        type: "multiple-choice",
+        question: "海頓共創作了多少首交響曲？",
+        options: ["32首", "41首", "104首", "9首"],
+        correctAnswer: "104首",
+        explanation: "海頓創作了104首交響曲，確立了交響曲的四樂章形式。",
+      },
+      {
+        id: "L2Q5",
+        type: "multiple-choice",
+        question: "莫札特創作的41首交響曲中，只有哪兩首是以小調創作？",
+        options: ["第25號和第40號", "第39號和第40號", "第40號和第41號", "第29號和第35號"],
+        correctAnswer: "第25號和第40號",
+        explanation: "莫札特共創作41首交響曲，只有兩首以小調創作，其中之一是《第四十號交響曲》。",
+      },
+      {
+        id: "L2Q6",
+        type: "multiple-choice",
+        question: "貝多芬的哪一部交響曲首次加入了人聲？",
+        options: ["第三號《英雄》", "第五號《命運》", "第六號《田園》", "第九號《合唱》"],
+        correctAnswer: "第九號《合唱》",
+        explanation: "貝多芬的第九號《合唱》交響曲首次加入了人聲，是其創舉。",
+      },
+      {
+        id: "L2Q7",
+        type: "multiple-choice",
+        question: "貝多芬的《給愛麗絲》是一首什麼類型的鋼琴曲？",
+        options: ["奏鳴曲", "變奏曲", "輪旋曲", "練習曲"],
+        correctAnswer: "輪旋曲",
+        explanation: "《給愛麗絲》是貝多芬於1810年創作的鋼琴輪旋曲。",
+      },
+      {
+        id: "L2Q8",
+        type: "multiple-choice",
+        question: "莫札特的《小星星變奏曲》主題來自哪首法國歌曲？",
+        options: ["《媽媽請聽我說》", "《小星星》", "《法國號協奏曲》", "《土耳其進行曲》"],
+        correctAnswer: "《媽媽請聽我說》",
+        explanation: "《小星星變奏曲》此主題來自法國歌曲《媽媽請聽我說》（Ah! vous dirai-je Maman）。",
+      },
+      {
+        id: "L2Q9",
+        type: "multiple-choice",
+        question: "貝多芬的哪部作品被稱為「鋼琴新約聖經」？",
+        options: ["32首鋼琴奏鳴曲", "5首鋼琴協奏曲", "9首交響曲", "《給愛麗絲》"],
+        correctAnswer: "32首鋼琴奏鳴曲",
+        explanation: "貝多芬的32首鋼琴奏鳴曲因其重要性被稱為「鋼琴新約聖經」。",
+      },
+      {
+        id: "L2Q10",
+        type: "multiple-choice",
+        question: "海頓的《告別交響曲》最後一個樂章的特色是？",
+        options: ["突然出現的強音", "團員們一一結束演奏", "加入人聲合唱", "使用輪旋曲式"],
+        correctAnswer: "團員們一一結束演奏",
+        explanation: "《告別交響曲》演奏最後一個樂章時，團員們一一結束演奏，最後只留下兩把小提琴。",
+      },
+    ],
+  },
+  // Level 3: Musical Texture and Forms
+  {
+    level: 3,
+    title: "第三關：音樂織度與形式",
+    questions: [
+      {
+        id: "L3Q1",
+        type: "matching",
+        question: "請將左側的奏鳴曲式部分與右側的內容配對。",
+        pairs: [
+          { left: "呈示部", right: "呈現兩個性格不同的主題" },
+          { left: "發展部", right: "以主題素材發展或新素材" },
+          { left: "再現部", right: "重現主題，第二主題轉到主調" },
+        ],
+        correctMatches: {
+          "呈示部": "呈現兩個性格不同的主題",
+          "發展部": "以主題素材發展或新素材",
+          "再現部": "重現主題，第二主題轉到主調",
+        },
+        explanation: "奏鳴曲式包括呈示部（呈現主題）、發展部（發展主題素材）和再現部（重現主題並將第二主題轉到主調）。",
+      },
+      {
+        id: "L3Q2",
+        type: "matching",
+        question: "請將左側的樂器與右側的描述配對。",
+        pairs: [
+          { left: "大鍵琴", right: "鋼琴的前身，音量無法改變" },
+          { left: "鋼琴", right: "具有88個琴鍵，被稱為「樂器之王」" },
+          { left: "巴托洛梅奧‧克里斯多佛利", right: "發明了鋼琴" },
+        ],
+        correctMatches: {
+          "大鍵琴": "鋼琴的前身，音量無法改變",
+          "鋼琴": "具有88個琴鍵，被稱為「樂器之王」",
+          "巴托洛梅奧‧克里斯多佛利": "發明了鋼琴",
+        },
+        explanation: "大鍵琴是鋼琴的前身，無法改變音量；鋼琴具有88個琴鍵，被稱為「樂器之王」；巴托洛梅奧‧克里斯多佛利發明了鋼琴。",
+      },
+      {
+        id: "L3Q3",
+        type: "matching",
+        question: "請將左側的音樂織度與右側的例子配對。",
+        pairs: [
+          { left: "單音音樂", right: "全班齊唱同一條旋律，沒有和聲伴奏" },
+          { left: "複音音樂", right: "《春神來了》和《小星星》一起唱" },
+          { left: "主調音樂", right: "流行歌，有清晰的主要旋律和和聲伴奏" },
+        ],
+        correctMatches: {
+          "單音音樂": "全班齊唱同一條旋律，沒有和聲伴奏",
+          "複音音樂": "《春神來了》和《小星星》一起唱",
+          "主調音樂": "流行歌，有清晰的主要旋律和和聲伴奏"
+        },
+        explanation: "單音音樂是只有一條旋律；複音音樂是多條獨立旋律同時進行；主調音樂是主旋律加和聲伴奏。",
+      },
+      {
+        id: "L3Q4",
+        type: "multiple-choice",
+        question: "奏鳴曲式中，呈示部的調性變化通常是？",
+        options: ["大調→屬調", "小調→大調", "調性不穩定或模糊", "以上皆是"],
+        correctAnswer: "大調→屬調",
+        explanation: "奏鳴曲式呈示部中，第一主題通常在主調，第二主題會轉到屬調（大調）或關係大調（小調）。",
+      },
+      {
+        id: "L3Q5",
+        type: "multiple-choice",
+        question: "輪旋曲式中，主要部分通稱為？",
+        options: ["插句樂章", "輪旋樂章", "主題樂章", "變奏樂章"],
+        correctAnswer: "輪旋樂章",
+        explanation: "輪旋曲式中，主要部分通稱「輪旋樂章」，次要部分為「插句樂章」。",
+      },
+      {
+        id: "L3Q6",
+        type: "multiple-choice",
+        question: "鋼琴最初被稱為什麼？",
+        options: ["有強弱音的大鍵琴", "擊弦古鋼琴", "羽管鍵琴", "大鍵琴"],
+        correctAnswer: "有強弱音的大鍵琴",
+        explanation: "鋼琴最初被稱作「有強弱音的大鍵琴」（clavicembalo col piano e forte）。",
+      },
+      {
+        id: "L3Q7",
+        type: "multiple-choice",
+        question: "鋼琴在古典音樂中扮演的角色是？",
+        options: ["主要用於伴奏", "獨奏樂器核心", "僅用於歌劇", "僅用於室內樂"],
+        correctAnswer: "獨奏樂器核心",
+        explanation: "鋼琴逐漸從巴洛克時期的配器角色轉變為獨奏樂器，成為古典音樂的核心。",
+      },
+      {
+        id: "L3Q8",
+        type: "multiple-choice",
+        question: "奏鳴曲式發展部的主要特點是？",
+        options: ["重現主題", "調性穩定", "調性不穩定或模糊", "呈現新主題"],
+        correctAnswer: "調性不穩定或模糊",
+        explanation: "奏鳴曲式發展部以主題素材發展或新素材，調性不穩定或模糊。",
+      },
+      {
+        id: "L3Q9",
+        type: "multiple-choice",
+        question: "古典樂派的歷史背景與哪一場革命有關？",
+        options: ["工業革命", "法國大革命", "美國獨立戰爭", "光榮革命"],
+        correctAnswer: "法國大革命",
+        explanation: "1789年法國大革命爆發，社會掀起追求自然與理性思維的啟蒙運動，影響了古典樂派的發展。",
+      },
+      {
+        id: "L3Q10",
+        type: "multiple-choice",
+        question: "古典樂派的音樂風格回歸單純、明朗，樂句簡短，分句清晰，顯現出何種風格？",
+        options: ["複雜與自由", "統一和規律", "多變與創新", "實驗與前衛"],
+        correctAnswer: "統一和規律",
+        explanation: "此時期的音樂回歸單純、明朗、樂句簡短、分句清晰，顯現出統一和規律的風格。",
+      },
+    ],
+  },
+  // Level 4: Western Musicals
+  {
+    level: 4,
+    title: "第四關：西方音樂劇",
+    questions: [
+      {
+        id: "L4Q1",
+        type: "matching",
+        question: "請將左側的音樂劇與右側的作曲家配對。",
+        pairs: [
+          { left: "《歌劇魅影》", right: "安德魯·洛伊·韋伯" },
+          { left: "《悲慘世界》", right: "克勞德-米歇爾·勛伯格" },
+          { left: "《獅子王》", right: "艾爾頓·強" },
+        ],
+        correctMatches: {
+          "《歌劇魅影》": "安德魯·洛伊·韋伯",
+          "《悲慘世界》": "克勞德-米歇爾·勛伯格",
+          "《獅子王》": "艾爾頓·強",
+        },
+        explanation: "《歌劇魅影》和《貓》的作曲家是安德魯·洛伊·韋伯；《悲慘世界》和《西貢小姐》的作曲家是克勞德-米歇爾·勛伯格；《獅子王》的作曲家是艾爾頓·強。",
+      },
+      {
+        id: "L4Q2",
+        type: "matching",
+        question: "請將左側的音樂劇與右側的著名歌曲配對。",
+        pairs: [
+          { left: "《真善美》", right: "《Do Re Mi》" },
+          { left: "《歌劇魅影》", right: "《Think of Me》"聯合國" },
+          { left: "《悲慘世界》", right: "《I Dreamed a Dream》" },
+        ],
+        correctMatches: {
+          "《真善美》": "《Do Re Mi》",
+          "《歌劇魅影》": "《Think of Me》",
+          "《悲慘世界》": "《I Dreamed a Dream》",
+        },
+        explanation: "《真善美》的著名歌曲有《Do Re Mi》；《歌劇魅影》的著名歌曲有《Think of Me》；《悲慘世界》的著名歌曲有《I Dreamed a Dream》。",
+      },
+      {
+        id: "L4Q3",
+        type: "matching",
+        question: "請將左側的音樂劇與右側的改編來源配對。",
+        pairs: [
+          { left: "《真善美》", right: "瑪麗亞·馮·崔普的著作《崔普家庭演唱團》" },
+          { left: "《悲慘世界》", right: "雨果的同名小說" },
+          { left: "《西貢小姐》", right: "普契尼歌劇《蝴蝶夫人》" },
+        ],
+        correctMatches: {
+          "《真善美》": "瑪麗亞·馮·崔普的著作《崔普家庭演唱團》",
+          "《悲慘世界》": "雨果的同名小說",
+          "《西貢小姐》": "普契尼歌劇《蝴蝶夫人》",
+        },
+        explanation: "《真善美》改編自瑪麗亞·馮·崔普的著作；《悲慘世界》改編自雨果的同名小說；《西貢小姐》改編自普契尼歌劇《蝴蝶夫人》。",
+      },
+      {
+        id: "L4Q4",
+        type: "multiple-choice",
+        question: "哪部音樂劇的名稱來自ABBA樂團的同名單曲？",
+        options: ["《貓》", "《媽媽咪呀！》", "《獅子王》", "《西城故事》"],
+        correctAnswer: "《媽媽咪呀！》",
+        explanation: "《媽媽咪呀！》的音樂劇名稱來自ABBA樂團1975年的同名單曲。",
+      },
+      {
+        id: "L4Q5",
+        type: "multiple-choice",
+        question: "《悲慘世界》的故事背景是哪一年的巴黎共和室起義？",
+        options: ["1832年", "1848年", "1871年", "1890年"],
+        correctAnswer: "1832年",
+        explanation: "《悲慘世界》的故事以1832年巴黎共和室起義為背景。",
+      },
+      {
+        id: "L4Q6",
+        type: "multiple-choice",
+        question: "哪部音樂劇是目前耗資最貴的？",
+        options: ["《歌劇魅影》", "《悲慘世界》", "《獅子王》", "《貓》"],
+        correctAnswer: "《獅子王》",
+        explanation: "《獅子王》是迪士尼公司於1997年推出的音樂劇，是目前耗資最貴的一部音樂劇。",
+      },
+      {
+        id: "L4Q7",
+        type: "multiple-choice",
+        question: "《貓》在百老匯公演最久的紀錄，後來被哪部音樂劇打破？",
+        options: ["《悲慘世界》", "《西貢小姐》", "《歌劇魅影》", "《獅子王》"],
+        correctAnswer: "《歌劇魅影》",
+        explanation: "《貓》在百老匯公演最久的紀錄，在2006年5月9日被安德魯·洛伊·韋伯的另一部音樂劇《歌劇魅影》打破。",
+      },
+      {
+        id: "L4Q8",
+        type: "multiple-choice",
+        question: "《畫舫璇宮》象徵美國音樂劇走向另一個里程碑，其故事背景在哪條河流？",
+        options: ["密西西比河", "哈德遜河", "泰晤士河", "塞納河"],
+        correctAnswer: "密西西比河",
+        explanation: "《畫舫璇宮》的故事以1880-1920年代的密西西比河為背景。",
+      },
+      {
+        id: "L4Q9",
+        type: "multiple-choice",
+        question: "《鐘樓怪人》的故事場景設定在哪裡？",
+        options: ["巴黎聖母院", "倫敦西區", "紐約百老匯", "羅馬競技場"],
+        correctAnswer: "巴黎聖母院",
+        explanation: "《鐘樓怪人》的故事場景設定在1482年的巴黎聖母院。",
+      },
+      {
+        id: "L4Q10",
+        type: "multiple-choice",
+        question: "《西城故事》與《真善美》的作曲家和作詞家黃金組合是？",
+        options: ["理查·羅傑斯與奧斯卡·漢默斯坦二世", "安德魯·洛伊·韋伯與提姆·萊斯", "克勞德-米歇爾·勛伯格與阿蘭·鮑伯利", "史蒂芬·桑德海姆"],
+        correctAnswer: "理查·羅傑斯與奧斯卡·漢默斯坦二世",
+        explanation: "《西城故事》與《真善美》是理查·羅傑斯與奧斯卡·漢默斯坦二世的傑作，他們被稱為音樂劇的黃金組合。",
+      },
+    ],
+  },
+  // Level 5: Taiwanese Musicals
+  {
+    level: 5,
+    title: "第五關：臺灣音樂劇與其他",
+    questions: [
+      {
+        id: "L5Q1",
+        type: "matching",
+        question: "請將左側的臺灣音樂劇與右側的特色配對。",
+        pairs: [
+          { left: "《很久沒有敬我了你》", right: "以臺東卑南族南王部落歌手群演唱古調" },
+          { left: "《四月望雨》", right: "以臺灣作曲家鄧雨賢一生為藍本" },
+          { left: "《隔壁親家》", right: "劇中有布袋戲與電子花車的身影" },
+        ],
+        correctMatches: {
+          "《很久沒有敬我了你》": "以臺東卑南族南王部落歌手群演唱古調",
+          "《四月望雨》": "以臺灣作曲家鄧雨賢一生為藍本",
+          "《隔壁親家》": "劇中有布袋戲與電子花車的身影",
+        },
+        explanation: "《很久沒有敬我了你》以卑南族南王部落的古調為主；《四月望雨》以鄧雨賢的生平為藍本；《隔壁親家》展現臺灣庶民生活樣貌，包含布袋戲和電子花車。",
+      },
+      {
+        id: "L5Q2",
+        type: "matching",
+        question: "請將左側的臺灣音樂劇與右側的著名歌曲配對。",
+        pairs: [
+          { left: "《很久沒有敬我了你》", right: "《白米酒》" },
+          { left: "《四月望雨》", right: "《雨夜花》" },
+          { left: "《隔壁親家》", right: "《冤家相堵》" },
+        ],
+        correctMatches: {
+          "《很久沒有敬我了你》": "《白米酒》",
+          "《四月望雨》": "《雨夜花》",
+          "《隔壁親家》": "《冤家相堵》",
+        },
+        explanation: "《很久沒有敬我了你》的著名歌曲有《白米酒》；《四月望雨》的音樂主軸包含《雨夜花》；《隔壁親家》的著名歌曲有《冤家相堵》。",
+      },
+      {
+        id: "L5Q3",
+        type: "matching",
+        question: "請將左側的臺灣音樂劇與右側的語言配對。",
+        pairs: [
+          { left: "《四月望雨》", right: "華語、閩南語、日語、客語" },
+          { left: "《渭水風雲》", right: "閩南語、日語、賽德克語" },
+          { left: "《木蘭少女》", right: "華語、閩南語" },
+        ],
+        correctMatches: {
+          "《四月望雨》": "華語、閩南語、日語、客語",
+          "《渭水風雲》": "閩南語、日語、賽德克語",
+          "《木蘭少女》": "華語、閩南語",
+        },
+        explanation: "《四月望雨》使用四種語言演出；《渭水風雲》使用閩南語、日語、賽德克語；《木蘭少女》使用華語、閩南語。",
+      },
+      {
+        id: "L5Q4",
+        type: "multiple-choice",
+        question: "臺灣音樂劇三部曲不包含下列哪一部？",
+        options: ["《四月望雨》", "《隔壁親家》", "《渭水風雲》", "《木蘭少女》"],
+        correctAnswer: "《木蘭少女》",
+        explanation: "臺灣音樂劇三部曲是指《四月望雨》、《隔壁親家》和《渭水風雲》。",
+      },
+      {
+        id: "L5Q5",
+        type: "multiple-choice",
+        question: "《很久沒有敬我了你》的劇中歌曲《臺東調》被稱為？",
+        options: ["臺灣歌謠的活化石", "原住民史詩", "客家民謠", "臺灣民謠的根源"],
+        correctAnswer: "臺灣歌謠的活化石",
+        explanation: "《很久沒有敬我了你》劇中歌曲《臺東調》是臺灣歌謠的活化石。",
+      },
+      {
+        id: "L5Q6",
+        type: "multiple-choice",
+        question: "《木蘭少女》的編劇是誰？",
+        options: ["蔡柏璋", "呂柏伸", "王希文", "廖風德"],
+        correctAnswer: "蔡柏璋",
+        explanation: "《木蘭少女》由蔡柏璋編劇。",
+      },
+      {
+        id: "L5Q7",
+        type: "multiple-choice",
+        question: "《渭水風雲》是以哪位臺灣日治時期非暴力抗日運動領袖為藍本？",
+        options: ["蔣渭水", "賴和", "楊逵", "林獻堂"],
+        correctAnswer: "蔣渭水",
+        explanation: "《渭水風雲》是以臺灣日治時期非暴力抗日運動領袖蔣渭水一生為藍本的音樂劇。",
+      },
+      {
+        id: "L5Q8",
+        type: "multiple-choice",
+        question: "《隔壁親家》的序曲中包含了哪兩首民謠？",
+        options: ["《丟丟銅仔》與《宜蘭酒令》", "《望春風》與《雨夜花》", "《白米酒》與《大巴朗民謠》", "《英雄出少年》與《愈來愈遠的夢》"],
+        correctAnswer: "《丟丟銅仔》與《宜蘭酒令》",
+        explanation: "《隔壁親家》的序曲中包含了《丟丟銅仔》與《宜蘭酒令》，清楚告訴觀眾故事的發生地。",
+      },
+      {
+        id: "L5Q9",
+        type: "multiple-choice",
+        question: "《木蘭少女》開場使用了哪首詩詞？",
+        options: ["《木蘭詩》", "《靜夜思》", "《登鸛雀樓》", "《將進酒》"],
+        correctAnswer: "《木蘭詩》",
+        explanation: "《木蘭少女》開場使用《木蘭詩》「唧唧復唧唧，木蘭當戶織」。",
+      },
+      {
+        id: "L5Q10",
+        type: "multiple-choice",
+        question: "《很久沒有敬我了你》中，編曲家李欣芸安排了哪位作曲家的作品？",
+        options: ["陸森寶", "胡德夫", "郭芝苑", "馬水龍"],
+        correctAnswer: "陸森寶",
+        explanation: "編曲家李欣芸安排陸森寶（美麗的稻穗）的作品，並融合了國民樂派名曲和原住民族與爵士樂唱腔。",
+      },
+    ],
+  },
+];
+
+// Component for Matching Questions
+const MatchingQuestion = ({ question, pairs, onAnswer, showExplanation, lastIncorrectAnswerDetails }) => {
+  const [selectedLeft, setSelectedLeft] = useState(null);
+  const [selectedRight, setSelectedRight] = useState(null);
+  const [currentMatches, setCurrentMatches] = useState({}); // Stores user's current matches
+  const [matchedPairs, setMatchedPairs] = useState([]); // Stores correctly matched pairs for display
+  const [availableLeft, setAvailableLeft] = useState(pairs.map(p => p.left));
+  const [availableRight, setAvailableRight] = useState([...pairs.map(p => p.right)].sort(() => Math.random() - 0.5)); // Shuffle right options
+
+  // Reset state when question changes
+  useEffect(() => {
+    setSelectedLeft(null);
+    setSelectedRight(null);
+    setCurrentMatches({});
+    setMatchedPairs([]);
+    setAvailableLeft(pairs.map(p => p.left));
+    setAvailableRight([...pairs.map(p => p.right)].sort(() => Math.random() - 0.5));
+  }, [question]);
+
+  const handleLeftClick = (item) => {
+    if (selectedLeft === item) {
+      setSelectedLeft(null); // Deselect if already selected
+    } else {
+      setSelectedLeft(item);
+      if (selectedRight) {
+        attemptMatch(item, selectedRight);
+      }
+    }
+  };
+
+  const handleRightClick = (item) => {
+    if (selectedRight === item) {
+      setSelectedRight(null); // Deselect if already selected
+    } else {
+      setSelectedRight(item);
+      if (selectedLeft) {
+        attemptMatch(selectedLeft, item);
+      }
+    }
+  };
+
+  const attemptMatch = (left, right) => {
+    const newMatches = { ...currentMatches, [left]: right };
+    setCurrentMatches(newMatches);
+    setSelectedLeft(null);
+    setSelectedRight(null);
+  };
+
+  const handleSubmit = () => {
+    const isCorrect = Object.keys(question.correctMatches).every(left =>
+      currentMatches[left] === question.correctMatches[left]
+    ) && Object.keys(currentMatches).length === pairs.length;
+
+    onAnswer(isCorrect, currentMatches);
+
+    if (isCorrect) {
+      // If correct, move all to matchedPairs
+      setMatchedPairs(Object.entries(currentMatches));
+      setAvailableLeft([]);
+      setAvailableRight([]);
+    } else {
+      // If incorrect, clear current matches and allow re-attempt
+      setCurrentMatches({});
+      setSelectedLeft(null);
+      setSelectedRight(null);
+      setAvailableLeft(pairs.map(p => p.left));
+      setAvailableRight([...pairs.map(p => p.right)].sort(() => Math.random() - 0.5));
+    }
+  };
+
+  return (
+    <div className="p-6 bg-white rounded-lg shadow-md">
+      <p className="text-lg font-semibold mb-4">{question.question}</p>
+      <div className="flex flex-col md:flex-row justify-around gap-4 mb-6">
+        <div className="w-full md:w-1/2 bg-gray-50 p-4 rounded-md">
+          <h3 className="font-medium mb-2">左側選項</h3>
+          {availableLeft.map((item) => (
+            <button
+              key={item}
+              onClick={() => handleLeftClick(item)}
+              className={`block w-full text-left p-2 my-2 rounded-md transition-colors duration-200
+                ${selectedLeft === item ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300'}
+                ${Object.keys(currentMatches).includes(item) ? 'opacity-50 cursor-not-allowed' : ''}
+              `}
+              disabled={Object.keys(currentMatches).includes(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <div className="w-full md:w-1/2 bg-gray-50 p-4 rounded-md">
+          <h3 className="font-medium mb-2">右側選項</h3>
+          {availableRight.map((item) => (
+            <button
+              key={item}
+              onClick={() => handleRightClick(item)}
+              className={`block w-full text-left p-2 my-2 rounded-md transition-colors duration-200
+                ${selectedRight === item ? 'bg-blue-500 text-white' : 'bg-gray-200 hover:bg-gray-300'}
+                ${Object.values(currentMatches).includes(item) ? 'opacity-50 cursor-not-allowed' : ''}
+              `}
+              disabled={Object.values(currentMatches).includes(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <h3 className="font-medium mb-2">目前配對：</h3>
+        {Object.entries(currentMatches).length > 0 ? (
+          Object.entries(currentMatches).map(([left, right]) => (
+            <p key={left} className="text-sm my-1">{left} - {right}</p>
+          ))
+        ) : (
+          <p className="text-sm text-gray-500">尚未配對</p>
+        )}
+      </div>
+
+      <button
+        onClick={handleSubmit}
+        className="w-full bg-green-500 text-white py-3 px-6 rounded-md hover:bg-green-600 transition-colors duration-200 shadow-lg"
+      >
+        提交答案
+      </button>
+
+      {showExplanation && lastIncorrectAnswerDetails && (
+        <div className="mt-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-md">
+          <p className="font-bold">答錯了！</p>
+          <p>你的答案：{Object.entries(lastIncorrectAnswerDetails.userAnswer).map(([k, v]) => `${k} - ${v}`).join(', ')}</p>
+          <p className="font-bold mt-2">詳解：</p>
+          <p>{lastIncorrectAnswerDetails.explanation}</p>
+          <p className="mt-2 text-sm">請重新嘗試並答對才能進入下一題。</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Component for Multiple Choice Questions
+const MultipleChoiceQuestion = ({ question, onAnswer, showExplanation, lastIncorrectAnswerDetails }) => {
+  const [selectedOption, setSelectedOption] = useState(null);
+
+  // Reset state when question changes
+  useEffect(() => {
+    setSelectedOption(null);
+  }, [question]);
+
+  const handleSubmit = () => {
+    const isCorrect = selectedOption === question.correctAnswer;
+    onAnswer(isCorrect, selectedOption);
+  };
+
+  return (
+    <div className="p-6 bg-white rounded-lg shadow-md">
+      <p className="text-lg font-semibold mb-4">{question.question}</p>
+      <div className="space-y-3 mb-6">
+        {question.options.map((option) => (
+          <button
+            key={option}
+            onClick={() => setSelectedOption(option)}
+            className={`block w-full text-left p-3 rounded-md border-2 transition-colors duration-200
+              ${selectedOption === option ? 'bg-blue-500 text-white border-blue-500' : 'bg-gray-100 border-gray-200 hover:bg-gray-200'}
+            `}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      <button
+        onClick={handleSubmit}
+        disabled={selectedOption === null}
+        className="w-full bg-green-500 text-white py-3 px-6 rounded-md hover:bg-green-600 transition-colors duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        提交答案
+      </button>
+
+      {showExplanation && lastIncorrectAnswerDetails && (
+        <div className="mt-6 p-4 bg-red-100 border-l-4 border-red-500 text-red-700 rounded-md">
+          <p className="font-bold">答錯了！</p>
+          <p>你的答案：{lastIncorrectAnswerDetails.userAnswer}</p>
+          <p>正確答案：{lastIncorrectAnswerDetails.correctAnswer}</p>
+          <p className="font-bold mt-2">詳解：</p>
+          <p>{lastIncorrectAnswerDetails.explanation}</p>
+          <p className="mt-2 text-sm">請重新嘗試並答對才能進入下一題。</p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Main App Component
+function App() {
+  const [screen, setScreen] = useState('login'); // 'login', 'quiz', 'results'
+  const [classNumber, setClassNumber] = useState('');
+  const [seatNumber, setSeatNumber] = useState('');
+  const [loginError, setLoginError] = useState('');
+
+  const [currentLevelIndex, setCurrentLevelIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [incorrectAttemptsByQuestion, setIncorrectAttemptsByQuestion] = useState({}); // { questionId: count }
+  const [startTime, setStartTime] = useState(null);
+  const [completionTime, setCompletionTime] = useState('');
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [lastIncorrectAnswerDetails, setLastIncorrectAnswerDetails] = useState(null);
+  const [answeredCorrectlyInLevel, setAnsweredCorrectlyInLevel] = useState(new Set()); // Tracks questions answered correctly in current level
+  const [feedbackMessage, setFeedbackMessage] = useState(''); // New state for feedback message
+
+  const quizRef = useRef(null); // Ref for scrolling to top of quiz
+
+  // Scroll to top when question changes
+  useEffect(() => {
+    if (quizRef.current) {
+      quizRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [currentLevelIndex, currentQuestionIndex]);
+
+  const handleLogin = () => {
+    const fullNumber = `${classNumber}${seatNumber}`;
+    // Updated validation: classNumber 3 digits, seatNumber 2 digits, total 5 digits
+    if (classNumber.length === 3 && seatNumber.length === 2 && /^\d+$/.test(fullNumber)) {
+      setScreen('quiz');
+      setStartTime(new Date());
+      setLoginError('');
+    } else {
+      setLoginError('班級必須是三位數字，座號必須是二位數字。');
+    }
+  };
+
+  const handleAnswer = (isCorrect, userAnswer) => {
+    const currentQuestion = quizData[currentLevelIndex].questions[currentQuestionIndex];
+
+    if (isCorrect) {
+      setFeedbackMessage('恭喜你，答對了！'); // Set positive feedback
+      setShowExplanation(false);
+      setLastIncorrectAnswerDetails(null);
+      setAnsweredCorrectlyInLevel(prev => new Set(prev).add(currentQuestion.id));
+
+      // Use setTimeout to allow feedback message to be seen before moving to next question/level
+      setTimeout(() => {
+        setFeedbackMessage(''); // Clear feedback message
+        if (currentQuestionIndex < quizData[currentLevelIndex].questions.length - 1) {
+          setCurrentQuestionIndex(prev => prev + 1);
+        } else {
+          // Check if all questions in the current level are answered correctly
+          const allQuestionsInLevel = quizData[currentLevelIndex].questions.map(q => q.id);
+          const allCorrect = allQuestionsInLevel.every(qId => answeredCorrectlyInLevel.has(qId));
+
+          if (allCorrect) {
+            if (currentLevelIndex < quizData.length - 1) {
+              setCurrentLevelIndex(prev => prev + 1);
+              setCurrentQuestionIndex(0);
+              setAnsweredCorrectlyInLevel(new Set()); // Reset for new level
+            } else {
+              // Quiz completed
+              setScreen('results');
+              const endTime = new Date();
+              const duration = (endTime - startTime) / 1000; // seconds
+              const minutes = Math.floor(duration / 60);
+              const seconds = Math.floor(duration % 60);
+              setCompletionTime(`${minutes}分 ${seconds}秒`);
+            }
+          }
+        }
+      }, 1500); // Display feedback for 1.5 seconds
+    } else {
+      // Handle incorrect answer
+      setFeedbackMessage('答錯了，請再試一次！'); // Set negative feedback
+      setShowExplanation(true);
+      setLastIncorrectAnswerDetails({
+        userAnswer: userAnswer,
+        correctAnswer: currentQuestion.type === 'multiple-choice' ? currentQuestion.correctAnswer : question.correctMatches,
+        explanation: currentQuestion.explanation,
+      });
+
+      setIncorrectAttemptsByQuestion(prev => ({
+        ...prev,
+        [currentQuestion.id]: (prev[currentQuestion.id] || 0) + 1,
+      }));
+    }
+  };
+
+  const getMostMissedQuestions = () => {
+    const sortedQuestions = Object.entries(incorrectAttemptsByQuestion)
+      .sort(([, countA], [, countB]) => countB - countA)
+      .filter(([, count]) => count > 0); // Only include questions with at least one incorrect attempt
+
+    // Get top 3 or all if less than 3
+    const topQuestions = sortedQuestions.slice(0, 3);
+
+    return topQuestions.map(([qId, count]) => {
+      // Find the question details from quizData
+      for (const level of quizData) {
+        const question = level.questions.find(q => q.id === qId);
+        if (question) {
+          return {
+            id: qId,
+            questionText: question.question,
+            incorrectCount: count,
+            explanation: question.explanation,
+          };
+        }
+      }
+      return null; // Should not happen
+    }).filter(Boolean);
+  };
+
+  const currentQuestion = quizData[currentLevelIndex]?.questions[currentQuestionIndex];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center p-4 font-inter">
+      <div className="w-full max-w-2xl bg-white rounded-xl shadow-2xl p-8">
+        {screen === 'login' && (
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-gray-800 mb-6">音樂闖關測驗</h1>
+            <p className="text-gray-600 mb-8">請輸入您的班級（三位數字）和座號（二位數字）以開始測驗。</p>
+            <div className="flex flex-col space-y-4 max-w-xs mx-auto">
+              <input
+                type="text"
+                placeholder="班級 (例如: 001)"
+                value={classNumber}
+                onChange={(e) => setClassNumber(e.target.value.replace(/\D/, '').slice(0, 3))} // Allow max 3 digits for class
+                className="p-3 border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                maxLength="3"
+              />
+              <input
+                type="text"
+                placeholder="座號 (例如: 01)"
+                value={seatNumber}
+                onChange={(e) => setSeatNumber(e.target.value.replace(/\D/, '').slice(0, 2))} // Allow max 2 digits for seat
+                className="p-3 border-2 border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                maxLength="2"
+              />
+              {loginError && <p className="text-red-500 text-sm">{loginError}</p>}
+              <button
+                onClick={handleLogin}
+                className="bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 transition-colors duration-200 shadow-lg"
+              >
+                進入測驗
+              </button>
+            </div>
+          </div>
+        )}
+
+        {screen === 'quiz' && currentQuestion && (
+          <div ref={quizRef}>
+            <h2 className="text-3xl font-bold text-gray-800 mb-4 text-center">{quizData[currentLevelIndex].title}</h2>
+            <p className="text-gray-600 mb-6 text-center">
+              第 {currentLevelIndex + 1} 關 / 第 {currentQuestionIndex + 1} 題
+            </p>
+
+            {/* Feedback Message */}
+            {feedbackMessage && (
+              <div className={`p-3 mb-4 rounded-md text-center font-semibold ${feedbackMessage.includes('恭喜') ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                {feedbackMessage}
+              </div>
+            )}
+
+            {currentQuestion.type === 'multiple-choice' ? (
+              <MultipleChoiceQuestion
+                question={currentQuestion}
+                onAnswer={handleAnswer}
+                showExplanation={showExplanation}
+                lastIncorrectAnswerDetails={lastIncorrectAnswerDetails}
+              />
+            ) : (
+              <MatchingQuestion
+                question={currentQuestion}
+                pairs={currentQuestion.pairs}
+                onAnswer={handleAnswer}
+                showExplanation={showExplanation}
+                lastIncorrectAnswerDetails={lastIncorrectAnswerDetails}
+              />
+            )}
+          </div>
+        )}
+
+        {screen === 'results' && (
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-green-600 mb-6">測驗完成！</h1>
+            <p className="text-xl text-gray-700 mb-4">恭喜您完成所有關卡！</p>
+            <p className="text-lg text-gray-700 mb-6">您的班級座號：{classNumber}{seatNumber}</p>
+            <p className="text-2xl font-semibold text-gray-800 mb-8">完成時間：{completionTime}</p>
+
+            <div className="bg-gray-50 p-6 rounded-lg shadow-inner mb-8">
+              <h2 className="text-2xl font-bold text-purple-700 mb-4">您最容易答錯的題目</h2>
+              {getMostMissedQuestions().length > 0 ? (
+                <ul className="list-disc list-inside text-left mx-auto max-w-md space-y-3">
+                  {getMostMissedQuestions().map((item, index) => (
+                    <li key={index} className="text-gray-800">
+                      <p className="font-semibold">題目：{item.questionText}</p>
+                      <p className="text-red-600">答錯次數：{item.incorrectCount} 次</p>
+                      <p className="text-sm text-gray-600">詳解：{item.explanation}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-gray-600">太棒了！您沒有任何答錯的題目。</p>
+              )}
+            </div>
+
+            <button
+              onClick={() => window.location.reload()}
+              className="bg-blue-600 text-white py-3 px-6 rounded-md hover:bg-blue-700 transition-colors duration-200 shadow-lg"
+            >
+              重新測驗
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default App;
